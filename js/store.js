@@ -5,13 +5,16 @@
  * 数据模型：
  *   原始缓存 wp_cache_v1（不参与分区同步，主页天气引用此键）：
  *     { city:'城市名', lat, lon,
- *       daily:[{ date:'YYYY-MM-DD', code, tmax, tmin, prcp, prob }], fetchedAt:毫秒 }
+ *       daily:[{ date:'YYYY-MM-DD', code, tmax, tmin, prcp, prob }],
+ *       hourly:{ time:['YYYY-MM-DDTHH:00'], temp:[], prob:[], prcp:[], code:[], wind:[] } 或 null,
+ *       fetchedAt:毫秒 }
+ *     hourly 为 16 天逐小时数据（温度/降水概率/降水量/天气码/风速），逐日展开用。
  *   分区对象 weather.cache：{ id:'固定', cache: wp_cache_v1 同构对象, ts }
  *   meta：{ ver, ts, dirty }
  * 合并策略：单对象分区，两端各取 cache.fetchedAt 较新者。
  */
 window.WP = window.WP || {};
-window.WP.version = '1.0.0';
+window.WP.version = '1.1.0';
 
 (function () {
   'use strict';
@@ -63,6 +66,22 @@ window.WP.version = '1.0.0';
       prob: num(d.prob)
     };
   }
+  // 逐小时数组规范化：以 time 为准，各数值数组按索引对齐，不足处补 0
+  function normHourly(h) {
+    if (!h || typeof h !== 'object' || !Array.isArray(h.time) || !h.time.length) return null;
+    var out = { time: [], temp: [], prob: [], prcp: [], code: [], wind: [] };
+    for (var i = 0; i < h.time.length; i++) {
+      var t = String(h.time[i] || '');
+      if (!t) continue;
+      out.time.push(t);
+      out.temp.push(h.temp && isFinite(+h.temp[i]) ? +h.temp[i] : 0);
+      out.prob.push(h.prob && isFinite(+h.prob[i]) ? Math.min(100, Math.max(0, +h.prob[i])) : 0);
+      out.prcp.push(h.prcp && isFinite(+h.prcp[i]) ? +h.prcp[i] : 0);
+      out.code.push(h.code && isFinite(+h.code[i]) ? +h.code[i] : 0);
+      out.wind.push(h.wind && isFinite(+h.wind[i]) ? +h.wind[i] : 0);
+    }
+    return out.time.length ? out : null;
+  }
   function normCache(c) {
     c = c || {};
     var daily = (Array.isArray(c.daily) ? c.daily : []).map(normDay)
@@ -72,6 +91,7 @@ window.WP.version = '1.0.0';
       lat: num(c.lat),
       lon: num(c.lon),
       daily: daily,
+      hourly: normHourly(c.hourly),
       fetchedAt: +c.fetchedAt || 0
     };
   }

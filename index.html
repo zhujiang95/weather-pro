@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>天气预报</title>
-<link rel="stylesheet" href="css/style.css?v=20261223a">
+<link rel="stylesheet" href="css/style.css?v=20261223b">
 </head>
 <body>
 
@@ -15,7 +15,7 @@
       <div class="brand-seal">🌤️</div>
       <div class="brand-text">
         <h1>天气预报</h1>
-        <span id="hdrSub">15 / 30 天预报 · 全家共享缓存</span>
+        <span id="hdrSub">15 / 30 天预报 · 小时级详情 · 全家共享缓存</span>
       </div>
     </div>
     <div class="topbar-tools">
@@ -28,6 +28,7 @@
     <button class="city-btn" id="btnCityPrev" title="上一个城市">‹</button>
     <span class="city-name" id="cityName">—</span>
     <button class="city-btn" id="btnCityNext" title="下一个城市">›</button>
+    <button class="city-btn" id="btnCitySearch" title="搜索区县/乡镇精确定位">🔍</button>
   </div>
 </header>
 
@@ -81,7 +82,8 @@
           <span class="sw" id="shareSwitch"></span>
         </div>
         <div class="me-about">分区：<b>weather.cache</b>（最近一次预报缓存，{id:'固定', cache, ts} 单对象，多端取 fetchedAt 较新者）。<br>
-        本机原始缓存键 <b>wp_cache_v1</b>：{city, lat, lon, daily:[{date, code, tmax, tmin, prcp, prob}], fetchedAt}，主页天气引用此键。</div>
+        本机原始缓存键 <b>wp_cache_v1</b>：{city, lat, lon, daily:[{date, code, tmax, tmin, prcp, prob}], hourly:{time/temp/prob/prcp/code/wind 逐小时数组}, fetchedAt}，主页天气引用此键。<br>
+        自定义位置键 <b>wp_loc_v1</b>：{name, admin, lat, lon}（区县/乡镇搜索结果，本机偏好）。</div>
       </div>
       <div class="me-card">
         <div class="mc-head">备份</div>
@@ -107,7 +109,7 @@
           <span class="mi-main">返回小家庭</span>
           <span class="mi-arrow">›</span>
         </div>
-        <div class="me-about">天气预报 v<span id="meVer">—</span><br>小家庭 · 15/30 天天气预测，Open-Meteo 免费数据</div>
+        <div class="me-about">天气预报 v<span id="meVer">—</span><br>小家庭 · 15/30 天预测 + 小时级温度/降水曲线，区县/乡镇级定位，Open-Meteo 免费数据</div>
       </div>
     </div>
   </section>
@@ -140,13 +142,20 @@
   </div>
 </div>
 
+<!-- 位置选择弹层 -->
+<div class="sheet-mask" id="sheetMask">
+  <div class="sheet">
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 <div class="data-ver" id="dataVer"></div>
 
 <!-- 宿主环境（小家庭加载时存在；独立运行时 404 忽略） -->
 <script src="../../js/host.js?v=1.2.2"></script>
 <script src="../../js/sync.js?v=1.2.2"></script>
-<script src="js/store.js?v=20261223a"></script>
-<script src="js/app.js?v=20261223a"></script>
+<script src="js/store.js?v=20261223b"></script>
+<script src="js/app.js?v=20261223b"></script>
 </body>
 </html>
