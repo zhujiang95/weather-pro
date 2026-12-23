@@ -338,9 +338,10 @@ input { font-family: inherit; }
 .hr-scroll {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  background: linear-gradient(160deg, #ecd9bd, #e3c9a2);
+  /* 清爽天空色调浅背景 */
+  background: linear-gradient(180deg, #e8f1fb 0%, #f3f7fc 60%, #f7f3ea 100%);
   border-radius: 12px;
-  border: 1px solid rgba(120, 90, 50, .18);
+  border: 1px solid rgba(110, 140, 180, .22);
 }
 .hr-scroll svg { display: block; }
 
@@ -395,3 +396,27 @@ input { font-family: inherit; }
 .loc-item i { font-style: normal; font-size: 11px; color: var(--muted); }
 .loc-item.preset b::after { content: ''; }
 .loc-tip { font-size: 13px; color: var(--muted); padding: 18px 6px; text-align: center; line-height: 1.7; }
+
+/* ===== 暗夜模式（html[data-theme="dark"]）=====
+ * js/app.js 动态生成的小时级 SVG 图表使用硬编码颜色，无法走 CSS 变量，
+ * 此处用属性选择器精确命中对应节点做暗色适配（降水柱/温度线颜色深底可读，不覆盖）。 */
+html[data-theme="dark"] .hr-scroll {
+  background: linear-gradient(180deg, #1c2431 0%, #1d1f26 100%);
+  border-color: rgba(255, 255, 255, .10);
+}
+/* 图表竖向网格线 */
+html[data-theme="dark"] .hr-scroll line[stroke="rgba(120,90,50,.15)"] { stroke: rgba(255, 255, 255, .10); }
+/* 降水概率百分比文字 */
+html[data-theme="dark"] .hr-scroll text[fill="#4a78a8"] { fill: #8ab6e0; }
+/* 温度数值文字 */
+html[data-theme="dark"] .hr-scroll text[fill="#3d3226"] { fill: #e8e4dc; }
+/* 小时刻度 / 风力等级文字 */
+html[data-theme="dark"] .hr-scroll text[fill="#7a6a52"] { fill: #9a938a; }
+/* 温度圆点描边（浅色为米色，暗色下改为面板底色） */
+html[data-theme="dark"] .hr-scroll circle[stroke="#fdf4e7"] { stroke: #1d1f26; }
+
+/* 逐日展开详情底色：深色面板底 + 边框 */
+html[data-theme="dark"] .dr-detail {
+  background: #23242b;
+  border-top: 1px dashed rgba(255, 255, 255, .10);
+}

@@ -14,7 +14,7 @@
  * 合并策略：单对象分区，两端各取 cache.fetchedAt 较新者。
  */
 window.WP = window.WP || {};
-window.WP.version = '1.1.0';
+window.WP.version = '1.2.0';
 
 (function () {
   'use strict';
